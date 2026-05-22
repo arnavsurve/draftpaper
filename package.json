@@ -1,0 +1,36 @@
+{
+  "name": "draftpaper",
+  "version": "0.1.0",
+  "description": "Deploy paper.design demos to hosted URLs, variants as git branches",
+  "type": "module",
+  "bin": {
+    "draftpaper": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "prepare": "tsc",
+    "start": "node dist/cli.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "ignore": "^5.3.2",
+    "picocolors": "^1.1.1",
+    "prompts": "^2.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/prompts": "^2.4.9",
+    "typescript": "^5.7.0"
+  },
+  "keywords": ["paper", "design", "deploy", "vercel", "cli"],
+  "license": "MIT"
+}
