@@ -2,14 +2,6 @@
 
 Deploy paper.design demos (or any local web project) to live URLs. Built for designers and their AI agents — turn a Claude Code or Codex session into a shareable Slack link without leaving the terminal.
 
-## Why
-
-Designers ship demos as HTML files in Slack. Recipients have to download and open them. Single-file demos cap iteration depth — no real framework, no API routes, no asset pipeline.
-
-`draftpaper` is a thin CLI over a real deploy provider. Your demo becomes a real Next.js / Vite / whatever project, deploys to a stable URL, and stays live for the team to poke at. Variants (light/dark, A/B, copy tests) are modeled as git branches — each branch gets its own URL automatically.
-
-Provider today: **Vercel**. Fly/Railway later, once demos need backends.
-
 ## Install
 
 ```bash
