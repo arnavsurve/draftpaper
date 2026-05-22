@@ -4,7 +4,13 @@ import {
   updateVariant,
 } from "../config.js";
 import { walkProject } from "../files.js";
-import { branchSlug, currentBranch, isDirty } from "../git.js";
+import {
+  autoCommit,
+  branchSlug,
+  currentBranch,
+  hasCommits,
+  isDirty,
+} from "../git.js";
 import { ui } from "../ui.js";
 import { VercelClient, VercelError } from "../vercel.js";
 
@@ -12,6 +18,7 @@ export interface DeployOptions {
   branch?: string;
   alias?: string;
   requireClean?: boolean;
+  noAutoCommit?: boolean;
   prod?: boolean;
 }
 
@@ -19,14 +26,25 @@ export async function deploy(opts: DeployOptions): Promise<void> {
   const { root, config } = await requireProjectConfig();
   const token = await requireVercelToken();
 
-  const branch = opts.branch ?? (await currentBranch(root));
-
   if (opts.requireClean && (await isDirty(root))) {
     throw new Error(
       "working tree is dirty. Commit/stash or drop --require-clean.",
     );
   }
 
+  // Designers don't care about commit hygiene for demos. Auto-stage and
+  // commit anything pending so deploy "just works." --no-auto-commit opts out.
+  if (!opts.noAutoCommit) {
+    if (!(await hasCommits(root))) {
+      ui.info("No commits yet — making an initial commit.");
+      await autoCommit(root, "initial design");
+    } else if (await isDirty(root)) {
+      ui.info("Auto-committing pending changes.");
+      await autoCommit(root, `draftpaper deploy ${new Date().toISOString()}`);
+    }
+  }
+
+  const branch = opts.branch ?? (await currentBranch(root));
   const isProd = opts.prod ?? branch === config.productionBranch;
 
   const client = new VercelClient(token, config.teamId);

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { Command } from "commander";
-import { AgentPromptError, initUi, isJsonOut, ui } from "./ui.js";
+import { AgentPromptError, initUi, isAgent, isJsonOut, ui } from "./ui.js";
 import { login } from "./commands/login.js";
 import { init } from "./commands/init.js";
 import { deploy } from "./commands/deploy.js";
@@ -9,21 +9,32 @@ import { open } from "./commands/open.js";
 import { share } from "./commands/share.js";
 import { logs } from "./commands/logs.js";
 import { rm } from "./commands/rm.js";
+import { runDashboard } from "./dashboard.js";
 
 const program = new Command();
 
 program
   .name("draftpaper")
   .description(
-    "Deploy paper.design demos to live URLs. Git branches are variants — light/dark, A/B, anything.",
+    "Deploy paper.design demos to live URLs. Git branches are variants — light/dark, A/B, anything.\n\n" +
+      "Run with no subcommand to launch an interactive dashboard (in a terminal).",
   )
   .version("0.1.0")
   .option("--json", "machine-readable JSON output (implies --cli)")
-  .option("--cli", "force non-interactive CLI mode (no prompts, no spinners)")
-  .option("--tui", "force interactive TUI mode (prompts, spinners)")
+  .option("--cli", "force non-interactive CLI mode (no prompts, no spinners, no dashboard)")
+  .option("--tui", "force interactive mode (prompts, spinners, dashboard on bare invocation)")
   .hook("preAction", (thisCommand) => {
     const opts = thisCommand.opts<{ json?: boolean; cli?: boolean; tui?: boolean }>();
     initUi(opts);
+  })
+  .action(async () => {
+    const opts = program.opts<{ json?: boolean; cli?: boolean; tui?: boolean }>();
+    initUi(opts);
+    if (isAgent()) {
+      program.help();
+      return;
+    }
+    await run(() => runDashboard());
   });
 
 program
@@ -51,6 +62,7 @@ program
   .option("--branch <branch>", "branch to deploy as (defaults to current git branch)")
   .option("--alias <host>", "override the alias host (e.g. mycustom.vercel.app)")
   .option("--require-clean", "fail if the working tree has uncommitted changes")
+  .option("--no-auto-commit", "don't auto-stage and commit pending changes before deploying")
   .option("--prod", "force production deploy regardless of branch")
   .action(async (opts) => run(() => deploy(opts)));
 
